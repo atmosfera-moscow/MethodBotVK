@@ -10,7 +10,7 @@ const saveLastMarkupMessage = async (pool: PoolType | undefined, peerId: number,
         INSERT INTO user_messages (user_id, message_id, updated_at)
         VALUES (${peerId}, ${lastMarkupMessage}, NOW())
         ON CONFLICT (user_id) 
-        DO UPDATE SET message_id = EXCLUDED.message_id, updated_at = NOW();
+        DO UPDATE SET message_id = ${lastMarkupMessage}, updated_at = NOW();
     `;
     await makeDBRequest(sql, pool);
 }

@@ -28,7 +28,6 @@ app.post('/method_bot', async (req: Request, res: Response) => {
   try {
     const pool = await createDBPool();
     const { body } = req;
-    console.log(body);
     switch (body.type) {
       case 'confirmation':
         res.end(Conf);
