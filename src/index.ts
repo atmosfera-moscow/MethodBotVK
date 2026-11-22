@@ -12,7 +12,7 @@ import hcd = require("./f_vk/handleCallbackData");
 import postgres = require("./f_db/dbConnection");
 import postgresQueries = require("./f_db/queries");
 
-const { Port, Conf, VKBotToken } = config;
+const { Port, Conf, VKBotToken, Address } = config;
 const { handleStartMessage } = hsm;
 const { handleCallbackData } = hcd;
 const { createDBPool } = postgres;
@@ -24,13 +24,14 @@ const api = new API({ token: VKBotToken });
 app.use(urlencoded({ extended: true }));
 app.use(express.json());
 
-app.post("/method_bot", async (req: Request, res: Response) => {
+app.post(Address, async (req: Request, res: Response) => {
   try {
+    console.log("here");
     const { body } = req;
     switch (body.type) {
       case "confirmation":
         res.end(Conf);
-        break;
+        return;
       case "message_new":
         if (
           body.object.message.peer_id < 2000000000 &&
@@ -74,6 +75,7 @@ app.post("/method_bot", async (req: Request, res: Response) => {
     res.end("ok");
   } catch (e) {
     console.log(`Ошибка в index.ts - /method_bot:`, e);
+    res.end("ok");
   }
 });
 

@@ -38,6 +38,14 @@ const key_playlists = {
     label: "Плейлисты",
     payload: "p"
 };
+const key_motivation = {
+    label: "Мотивация дня",
+    payload: "m"
+};
+const key_check_list = {
+    label: "Чек-листы",
+    payload: undefined
+}
 
 const rootDir = path.resolve(__dirname, '../../');
 
@@ -73,7 +81,8 @@ const addStartButtons = (keyboard: KeyboardType) => {
     .row().callbackButton(key_otryadki)
     .row().callbackButton(key_games)
     .row().callbackButton(key_internal)
-    .row().callbackButton(key_playlists);
+//    .row().callbackButton(key_playlists)
+    .row().callbackButton(key_motivation);
 };
 
 const sendMessage = async (api: APIType, peer_id: number, message: string, debug_string: string, keyboard: KeyboardType | undefined) => {

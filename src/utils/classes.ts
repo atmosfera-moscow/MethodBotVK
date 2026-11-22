@@ -27,6 +27,8 @@ const GamesAllTouch2 = 6;
 
 const InternalAll = 25;
 
+const NoCheckList = "16"
+
 // Интерфейс для типизации структуры JSON-объекта
 interface TorchJSON {
     n: "t";
@@ -238,6 +240,8 @@ class Internal {
     return this;
   }
 }
+
+
 
 export = { Torch, Otryadki,
            Games, Internal,
