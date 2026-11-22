@@ -2,7 +2,7 @@ import 'dotenv/config';
 
 const NodeENV = process.env.NodeENV || 'development';
 const Port = process.env.Port;
-const Conf = process.env.Conf;
+const Conf = process.env.TestConf;
 const DatabaseURL = process.env.DatabaseURL;
 const VKBotToken = process.env.VKBotToken || "";
 

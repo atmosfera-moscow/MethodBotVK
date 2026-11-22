@@ -9,7 +9,7 @@ import messageFunctions = require("./messageFunctions");
 
 const {addStartButtons, sendMessage, deleteMessage} = messageFunctions;
 
-const keyboard = addStartButtons(new VKIO.KeyboardBuilder());
+const keyboard = addStartButtons(new VKIO.KeyboardBuilder()).inline();
 
 const currentFile = path.basename(__filename);
 
