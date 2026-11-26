@@ -26,7 +26,6 @@ app.use(express.json());
 
 app.post(Address, async (req: Request, res: Response) => {
   try {
-    console.log("here");
     const { body } = req;
     switch (body.type) {
       case "confirmation":

@@ -13,7 +13,7 @@ import utilsFunctions = require("../utils/functions");
 import utilsUpload = require("../utils/uploadToAlbum");
 import config = require("../../config");
 
-const {Torch, Otryadki, Games, Internal} = utilsClasses;
+const {Torch, Otryadki, Games, Internal, Checklist} = utilsClasses;
 const {rand} = utilsFunctions;
 const {smartIndex} = utilsUpload;
 const {RandomSeed} = config;
@@ -44,7 +44,7 @@ const key_motivation = {
 };
 const key_check_list = {
     label: "Чек-листы",
-    payload: undefined
+    payload: new Checklist().toJSON()
 }
 
 const rootDir = path.resolve(__dirname, '../../');
@@ -82,7 +82,8 @@ const addStartButtons = (keyboard: KeyboardType) => {
     .row().callbackButton(key_games)
     .row().callbackButton(key_internal)
 //    .row().callbackButton(key_playlists)
-    .row().callbackButton(key_motivation);
+    .row().callbackButton(key_motivation)
+    .row().callbackButton(key_check_list);
 };
 
 const sendMessage = async (api: APIType, peer_id: number, message: string, debug_string: string, keyboard: KeyboardType | undefined) => {

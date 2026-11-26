@@ -27,7 +27,9 @@ const GamesAllTouch2 = 6;
 
 const InternalAll = 25;
 
-const NoCheckList = "16"
+const NoChecklistType0 = "15"
+const NoChecklistType1 = "16"
+const NoChecklistType2 = "17"
 
 // Интерфейс для типизации структуры JSON-объекта
 interface TorchJSON {
@@ -241,10 +243,39 @@ class Internal {
   }
 }
 
+interface ChecklistJSON {
+  n: "c";
+  t: string;
+}
 
+class Checklist {
+  protected _type : string = NoChecklistType0;
+
+  public setType(type: string): this {
+    this._type = type;
+    return this;
+  }
+
+  public getType() {
+    return this._type;
+  }
+
+  public toJSON(): ChecklistJSON {
+    return {
+      n: "c",
+      t: this._type
+    }
+  }
+
+  public fromJSONObj(obj: ChecklistJSON): this {
+    this._type = obj.t;
+    return this;
+  }
+}
 
 export = { Torch, Otryadki,
            Games, Internal,
+           Checklist,
            NoAge, AnyAge,
            TorchNoDuration, TorchAnyDuration,
            TorchNoGoal, TorchAnyGoal,
@@ -257,5 +288,7 @@ export = { Torch, Otryadki,
            GamesAllMixer, GamesAllPrank,
            GamesAllSex, GamesAllTeam,
            GamesAllTouch1, GamesAllTouch2,
-           InternalAll
+           InternalAll,
+           NoChecklistType0, NoChecklistType1,
+           NoChecklistType2
           };

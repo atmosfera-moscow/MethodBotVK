@@ -17,6 +17,7 @@ const {
   Otryadki,
   Games,
   Internal,
+  Checklist,
   NoAge,
   AnyAge,
   TorchNoGoal,
@@ -31,6 +32,7 @@ const {
   GamesNoType,
   GamesNoType2,
   InternalAll,
+  NoChecklistType0, NoChecklistType1, NoChecklistType2
 } = classes;
 const { MaxResults, MessageMaxSize } = config;
 const {
@@ -47,6 +49,7 @@ const {
   createGoalKey,
   createDurationKey,
   createGamesKey,
+  createChecklistTypeKey,
   sleep,
   rand,
 } = functions;
@@ -63,9 +66,10 @@ type TorchType = InstanceType<typeof Torch>;
 type OtryadkiType = InstanceType<typeof Otryadki>;
 type GamesType = InstanceType<typeof Games>;
 type InternalType = InstanceType<typeof Internal>;
+type ChecklistType = InstanceType<typeof Checklist>;
 
 interface BotPayload {
-  n: "t" | "o" | "g" | "i" | "p" | "m"; // "t" для свечек, "o" для отрядок, "g" для игротеки, "i" для внутряков и сквозухи, "p" для плейлистов, "m" для мотивации
+  n: "t" | "o" | "g" | "i" | "p" | "c"; // "t" для свечек, "o" для отрядок, "g" для игротеки, "i" для внутряков и сквозухи, "p" для плейлистов, "c" для чеклистов
   a?: string;
   g?: string;
   d?: string;
@@ -175,10 +179,13 @@ const handleCallbackData = async (
           return sendGI(api, peerID, data, lastMarkupMessage);
         else return continueSendGI(api, peerID, data, lastMarkupMessage);
 
-      case "p":
-        data = payload;
+      case "c":
+        data = new Checklist().fromJSONObj(payload as any);
 
-        return sendPlaylist(api, peerID, data, lastMarkupMessage);
+        if ([NoChecklistType0, NoChecklistType1, NoChecklistType2].includes(data.getType()))
+          return chooseChecklistType(api, peerID, data, lastMarkupMessage);
+        else
+          return sendChecklist(api, peerID, data, lastMarkupMessage);
     }
   }
 };
@@ -245,7 +252,7 @@ const chooseGoal = async (
   lastMarkupMessage: number | undefined
 ) => {
   const dit = data instanceof Torch;
-  const message = `Выбранная категория ${dit ? "Свечки" : "Отрядки"}
+  const message = `Выбранная категория: ${dit ? "Свечки" : "Отрядки"}
 Выбранная возрастная группа: ${getAgeString(data.getAge())}
 
 Выбери необходимую цель:`;
@@ -854,12 +861,78 @@ const continueSendGI = async (
   );
 };
 
-const sendPlaylist = async (
+const chooseChecklistType = async (
   api: APIType,
   peerID: number,
-  data: any,
+  data: ChecklistType,
   lastMarkupMessage: number | undefined
-) => {};
+) => {
+  //await deleteMessage(api, peerID, lastMarkupMessage, `${currentFile} - chooseChecklistType`);
+  const message = `Выбранная категория: Чек-листы
+  
+Выбери интересующий чек-лист:`;
+
+  const keyboard = new VKIO.KeyboardBuilder().inline();
+  var pageTypes: string[] = [];
+  var keyPrev;
+  var keyNext;
+  if (data.getType() === NoChecklistType0) {
+    pageTypes = ["0", "1", "2", "3", "4", "5"];
+    keyPrev = {
+      label: "<",
+      payload: new Checklist().setType(NoChecklistType2).toJSON()
+    };
+    keyNext = {
+      label: ">",
+      payload: new Checklist().setType(NoChecklistType1).toJSON()
+    };
+  } else if (data.getType() === NoChecklistType1) {
+    pageTypes = ["6", "7", "8", "9", "10", "11"];
+    keyPrev = {
+      label: "<",
+      payload: new Checklist().setType(NoChecklistType0).toJSON()
+    };
+    keyNext = {
+      label: ">",
+      payload: new Checklist().setType(NoChecklistType2).toJSON()
+    }
+  } else {
+    pageTypes = ["12", "13", "14"];
+    keyPrev = {
+      label: "<",
+      payload: new Checklist().setType(NoChecklistType1).toJSON()
+    }
+    keyNext = {
+      label: ">",
+      payload: new Checklist().setType(NoChecklistType0).toJSON()
+    }
+  }
+  const pageButtons = pageTypes.map((typeId) => createChecklistTypeKey(typeId));
+  pageButtons.forEach((btn, index) => {
+    if (index > 0 && index % 2 === 0) keyboard.row();
+    keyboard.callbackButton(btn);
+  });
+  keyboard.row().callbackButton(keyPrev).callbackButton(keyNext);
+  const keyBack = {
+    label: "Назад",
+    payload: new Checklist().toJSON()
+  }
+  keyboard.row().callbackButton(keyBack).row().callbackButton(keyStart);
+  return await sendMessageChoose(api, peerID, message, lastMarkupMessage, `${currentFile} - chooseChecklistType`, keyboard);
+};
+
+const sendChecklist = async (api: APIType, peerID: number, data: ChecklistType, lastMarkupMessage: number | undefined) => {
+  await deleteMessage(api, peerID, lastMarkupMessage, `${currentFile} - sendChecklist()`);
+  const text = `Чем я могу помочь?
+    
+Предупреждение: ВК ограничивает использование отправки, редактирования и удаления сообщения, поэтому слишком частое использование бота может привести к тому, что он перестанет отвечать. Если такое произошло, подождите некоторое время, потом вернитесь к нему.
+Также ВК сам по себе может провисать и долго реагировать.
+В случае чего можно обратиться в IT-отдел.`;
+  const checklistDir = path.join("data", "chek-listy_atmo", data.getType() + "i");
+  const files = fs.readdirSync(checklistDir);
+  await sendAttachments(api, peerID, checklistDir, files, "photo");
+  return await sendMessage(api, peerID, text, `${currentFile} - sendChecklist()`, addStartButtons(new VKIO.KeyboardBuilder().inline()));
+}
 
 const sendMotivation = async (
   api: APIType,

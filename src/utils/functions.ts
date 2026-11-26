@@ -4,7 +4,7 @@ import config = require("../../config");
 import classes = require("./classes");
 
 const {RandomSeed} = config;
-const {Games} = classes;
+const {Games, Checklist} = classes;
 
 type TorchType = InstanceType<typeof classes.Torch>;
 type OtryadkiType = InstanceType<typeof classes.Otryadki>;
@@ -181,6 +181,27 @@ function gamesGetTypeCount(type: string): number {
     }
 }
 
+function getChecklistType(type: string): string {
+    switch (type) {
+        case "0":  return "Готовимся к смене"; 
+        case "1":  return "Знакомство с напарником";
+        case "2":  return "Первый день";
+        case "3":  return "Успешность оргпериода";
+        case "4":  return "Идеальный номер";
+        case "5":  return "Усталость";
+        case "6":  return "Уборка";
+        case "7":  return "Строим команду";
+        case "8":  return "Разрешёнка";
+        case "9":  return "Плачет по дому";
+        case "10": return "Детское самоуправление";
+        case "11": return "Детские таланты";
+        case "12": return "ОВЗ";
+        case "13": return "Апатия";
+        case "14": return "Рефлексия";
+        default: return "";
+    }
+}
+
 const createAgeKey = (data: TorchType | OtryadkiType, age: string) : {label: string, payload: any} => {
     return {
         label: getAgeString(age),
@@ -209,6 +230,13 @@ const createGamesKey = (type: string) : {label: string, payload: any} => {
     };
 };
 
+const createChecklistTypeKey = (type: string) : {label: string, payload: any} => {
+    return {
+        label: getChecklistType(type),
+        payload: new Checklist().setType(type).toJSON()
+    }
+}
+
 const sleep = async (sec: number) => {
     await new Promise(resolve => setTimeout(resolve, 1000 * sec));
 }
@@ -233,6 +261,7 @@ export = {
     createGoalKey,
     createDurationKey,
     createGamesKey,
+    createChecklistTypeKey,
     sleep,
     rand
 };

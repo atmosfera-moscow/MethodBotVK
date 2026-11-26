@@ -136,12 +136,14 @@ async function smartIndex() {
   const otryadkiPath = path.resolve(rootDir, "data/otryadki");
   const internalPath = path.resolve(rootDir, "data/internal");
   const motivationPath = path.resolve(rootDir, "data/motivation");
+  const checkListyPath = path.resolve(rootDir, "data/chek-listy_atmo");
 
   // Запускаем сканирование поочередно для каждого раздела
   await scanAndUploadPhotos(torchesPath);
   await scanAndUploadPhotos(otryadkiPath);
   await scanAndUploadPhotos(internalPath); // Если внутри data/internal тоже есть папки картинок
   await scanAndUploadPhotos(motivationPath);
+  await scanAndUploadPhotos(checkListyPath);
 
   // Сохраняем обновленный JSON-файл кэша в корень
   fs.writeFileSync(
